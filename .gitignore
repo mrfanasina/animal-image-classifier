@@ -1,0 +1,15 @@
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Dataset et cache de téléchargement (regénérables avec src/prepare_dataset.py)
+dataset/
+data_cache/
+
+# Outils et divers
+.gradio/
+*.log
+.env
+.DS_Store
