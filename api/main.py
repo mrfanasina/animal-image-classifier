@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 
@@ -95,6 +96,13 @@ def create_app() -> FastAPI:
             "Modèle : MobileNetV2 (transfer learning, PyTorch)."
         ),
         version="1.0.0",
+    )
+    # Autorise les appels depuis un site statique (autre origine).
+    api.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
     )
     api.include_router(router)
     return api

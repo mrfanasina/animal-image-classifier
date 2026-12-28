@@ -70,6 +70,11 @@ animal-image-classifier/
 │   ├── metrics.json          # métriques obtenues sur le jeu de test
 │   └── confusion_matrix.png  # matrice de confusion
 │
+├── site/                     # site statique (HTML/CSS/JS) qui appelle l'API
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+│
 ├── app.py                    # interface Gradio (objet `demo`)
 ├── server.py                 # point d'entrée Render : interface Gradio + API FastAPI
 ├── render.yaml               # configuration de déploiement Render (Blueprint)
@@ -326,6 +331,25 @@ curl -X POST https://animal-image-classifier.onrender.com/api/predict \
 Si le service manque de mémoire (erreur « Out of memory » dans les journaux),
 passez à une offre payante (2 Go de RAM) ou allégez l'interface : l'API seule
 (`uvicorn api.main:app --host 0.0.0.0 --port $PORT`) consomme moins que Gradio.
+
+## 10 bis. Site statique
+
+Le dossier `site/` contient un site statique (aucun build, aucune dépendance) qui
+utilise l'API déployée sur Render.
+
+- Ouvrez `site/index.html` dans un navigateur, ou servez le dossier :
+  `python -m http.server 5500 --directory site` puis http://localhost:5500
+- L'adresse de l'API est dans `site/app.js` (constante `API_BASE`) :
+  `https://animal-image-classifier-0v5i.onrender.com`
+- Le site détecte seul le bon chemin : `/predict` (API seule) ou `/api/predict`
+  (service complet avec Gradio).
+- Fonctions : glisser-déposer, choix de fichier, collage Ctrl+V, aperçu,
+  probabilités des trois classes, état du service.
+
+L'API autorise les appels depuis une autre origine (CORS, `CORSMiddleware`) :
+le site peut donc être hébergé séparément (GitHub Pages, Netlify, etc.).
+Après une modification de `api/main.py` ou `server.py`, poussez le code et
+laissez Render redéployer le service pour que le CORS soit actif.
 
 ## 11. Limites connues
 

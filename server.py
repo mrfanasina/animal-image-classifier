@@ -15,6 +15,7 @@ Render fournit le port via la variable d'environnement PORT :
 """
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import gradio as gr
 
 from api.main import router as api_router
@@ -28,5 +29,13 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+# Autorise les appels depuis un site statique (autre origine).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
 app.include_router(api_router, prefix="/api")
 app = gr.mount_gradio_app(app, demo, path="/")
