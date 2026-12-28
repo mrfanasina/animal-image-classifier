@@ -4,7 +4,9 @@
  * ou /api/predict (service complet avec interface Gradio).
  */
 
-const API_BASE = "https://animal-image-classifier-0v5i.onrender.com";
+// ?api=http://localhost:8000 permet de tester avec une API locale.
+const API_PARAM = new URLSearchParams(location.search).get("api");
+const API_BASE = (API_PARAM || "https://animal-image-classifier-0v5i.onrender.com").replace(/\/+$/, "");
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 100000; // le réveil du service Render peut prendre ~1 min
 
