@@ -1,6 +1,7 @@
-# --- Deep Learning ---
-torch>=2.5
-torchvision>=0.20
+# --- Deep Learning (version CPU : plus légère, adaptée à Render) ---
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
 
 # --- Données et images ---
 numpy>=1.26
@@ -14,4 +15,4 @@ uvicorn[standard]>=0.30
 python-multipart>=0.0.9
 
 # --- Interface ---
-gradio>=5.0
+gradio>=5.0,<7

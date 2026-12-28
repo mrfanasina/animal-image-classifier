@@ -6,6 +6,8 @@ Exemple en ligne de commande :
 
 import argparse
 import json
+import os
+import threading
 from pathlib import Path
 
 import torch
@@ -14,6 +16,9 @@ from src.preprocessing import build_transforms, load_image
 from src.train import build_model
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "model.pth"
+
+_shared_classifier = None
+_shared_lock = threading.Lock()
 
 
 class AnimalClassifier:
@@ -63,6 +68,22 @@ class AnimalClassifier:
                 for class_name, prob in zip(self.classes, probabilities)
             },
         }
+
+
+def get_classifier(model_path=None, device=None) -> "AnimalClassifier":
+    """Retourne l'unique instance du modèle, chargée au premier appel.
+
+    Le modèle est partagé par l'interface Gradio et l'API FastAPI : il n'est
+    chargé qu'une fois en mémoire. Le chemin par défaut vient de la variable
+    d'environnement MODEL_PATH, sinon models/model.pth.
+    """
+    global _shared_classifier
+    if _shared_classifier is None:
+        with _shared_lock:
+            if _shared_classifier is None:
+                path = model_path or os.getenv("MODEL_PATH", DEFAULT_MODEL_PATH)
+                _shared_classifier = AnimalClassifier(path, device=device)
+    return _shared_classifier
 
 
 def parse_args():

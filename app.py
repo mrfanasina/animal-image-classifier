@@ -1,56 +1,34 @@
 """Interface Gradio : Animal Classifier AI.
 
-Lancement (depuis la racine du projet) :
+Lancement seul (depuis la racine du projet) :
     python app.py
 
-Le fichier est aussi le point d'entrée pour Hugging Face Spaces (app_file: app.py).
-Sur un Space avec le matériel ZeroGPU (gratuit), la prédiction est décorée par
-@spaces.GPU : le GPU n'est attribué que pendant la fonction. En local, le
-décorateur est absent et la prédiction tourne sur le CPU (ou le GPU local).
+L'interface écoute sur 0.0.0.0 et sur le port de la variable d'environnement
+PORT (7860 par défaut). Sur Render, le service complet (interface + API) est
+servi par server.py ; ce fichier fournit l'objet `demo` utilisé par server.py.
 """
 
 import os
 from pathlib import Path
 
 import gradio as gr
-import torch
 
-from src.predict import AnimalClassifier
+from src.predict import get_classifier
 from src.preprocessing import DISPLAY_NAMES
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "models" / "model.pth"))
 
-try:  # package présent uniquement dans l'environnement Hugging Face Spaces
-    import spaces
-except ImportError:
-    spaces = None
 
-classifier = None
-
-
-def get_classifier() -> AnimalClassifier:
-    """Charge le modèle une seule fois, sur le premier appareil disponible."""
-    global classifier
-    if classifier is None:
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-        classifier = AnimalClassifier(MODEL_PATH, device=device)
-    return classifier
-
-
-def _classify(image):
+def classify(image):
     """Retourne {label lisible: probabilité} pour l'interface."""
     if image is None:
         return {}
-    result = get_classifier().predict(image)
+    result = get_classifier(MODEL_PATH).predict(image)
     return {
         DISPLAY_NAMES.get(class_name, class_name): probability
         for class_name, probability in result["probabilities"].items()
     }
-
-
-# Avec ZeroGPU, le GPU est disponible seulement dans la fonction décorée.
-classify = spaces.GPU(_classify) if spaces is not None else _classify
 
 
 demo = gr.Interface(
@@ -68,4 +46,7 @@ demo = gr.Interface(
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", "7860")),
+    )
