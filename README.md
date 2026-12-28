@@ -19,6 +19,10 @@ L'utilisateur importe une photographie et le modèle prédit la catégorie :
 
 ## 1. Principe
 
+![Architecture complète du pipeline](docs/architecture.png)
+
+*Capture du pipeline complet — source modifiable : [`docs/architecture.html`](docs/architecture.html).*
+
 Le projet utilise un réseau de neurones convolutif (CNN) : **MobileNetV2**, pré-entraîné
 sur ImageNet. Les couches convolutives extraient les caractéristiques visuelles (contours,
 textures, motifs, forme des oreilles, du bec, etc.). Une nouvelle couche de classification
@@ -68,7 +72,13 @@ animal-image-classifier/
 ├── api/
 │   └── main.py               # API FastAPI (POST /predict)
 │
-├── results/                  # metrics.json + confusion_matrix.png (créé par evaluate.py)
+├── docs/
+│   ├── architecture.png      # capture du pipeline complet (livrable)
+│   └── architecture.html     # source de la capture
+│
+├── results/
+│   ├── metrics.json          # métriques obtenues sur le jeu de test
+│   └── confusion_matrix.png  # matrice de confusion
 │
 ├── app.py                    # interface Gradio (point d'entrée Hugging Face Spaces)
 ├── Animal_Image_Classifier_Colab.ipynb   # notebook d'entraînement sur Google Colab
@@ -184,6 +194,25 @@ Sorties :
 Les résultats obtenus après entraînement sont à reporter ici (tableau des métriques
 et matrice de confusion) pour le rapport.
 
+### Résultats obtenus
+
+Entraînement : 10 époques sur Google Colab (GPU T4), 600 images par classe
+(1 800 au total), puis évaluation sur le jeu de test (270 images, 90 par classe).
+
+| Classe | Precision | Recall | F1-score | Support |
+|---|---|---|---|---|
+| Chat (cat) | 1,000 | 0,989 | 0,994 | 90 |
+| Chien (dog) | 0,978 | 0,989 | 0,983 | 90 |
+| Oiseau (bird) | 0,989 | 0,989 | 0,989 | 90 |
+| **Moyenne macro** | **0,989** | **0,989** | **0,989** | 270 |
+
+- **Accuracy : 98,9 %** (267 images bien classées sur 270).
+- Erreurs : 1 chat prédit chien, 1 chien prédit oiseau, 1 oiseau prédit chien.
+- Fichiers : [`results/metrics.json`](results/metrics.json) et
+  [`results/confusion_matrix.png`](results/confusion_matrix.png).
+
+![Matrice de confusion](results/confusion_matrix.png)
+
 ## 7. Prédiction en ligne de commande
 
 ```bash
@@ -228,14 +257,42 @@ affiche les trois catégories (Chat, Chien, Oiseau) et leurs probabilités.
 
 ## 10. Déploiement sur Hugging Face Spaces
 
-1. Créez un Space de type **Gradio**.
+**Lien du Space :** à compléter après création (`https://huggingface.co/spaces/<compte>/animal-image-classifier`).
+
+> **Tarifs (décembre 2026).** Créer un Space Gradio ou Docker sur le matériel CPU Basic
+> demande un abonnement payant (PRO, 9 $/mois). Un compte gratuit en règle peut en
+> revanche héberger jusqu'à **2 Spaces Gradio sur ZeroGPU** (GPU partagé gratuit,
+> quota de 5 minutes de GPU par jour pour un compte gratuit). Les Spaces statiques
+> (page HTML sans calcul) restent gratuits.
+
+### Voie gratuite : ZeroGPU
+
+1. Créez un Space de type **Gradio** (nom : `animal-image-classifier`) avec le
+   matériel **ZeroGPU** (gratuit pour un compte personnel vérifié).
 2. Envoyez `app.py`, `src/`, `requirements.txt`, `README.md` et `models/model.pth`
    (le dataset n'est pas nécessaire pour l'inférence).
 3. Le fichier `README.md` contient déjà l'en-tête YAML attendu
    (`sdk: gradio`, `app_file: app.py`).
+4. `app.py` utilise `@spaces.GPU` si le paquet `spaces` est présent (c'est le cas sur
+   Spaces) : la prédiction s'exécute sur le GPU seulement pendant l'appel. En local,
+   le code fonctionne sans modification sur CPU.
 
-Sur Spaces (CPU), l'installation de PyTorch peut être lente : comptez quelques minutes
-au premier démarrage.
+En ligne de commande (une fois le Space créé) :
+
+```bash
+# Ajoutez le Space comme dépôt distant
+git remote add space https://huggingface.co/spaces/<compte>/animal-image-classifier
+git push space main
+```
+
+Si ZeroGPU n'est pas accessible à ton compte, les solutions alternatives sont un
+compte PRO, ou un Space **statique** gratuit avec le modèle exporté en ONNX exécuté
+dans le navigateur (non fourni ici). Un lien local `demo.launch(share=True)` dure au
+plus une semaine et seulement tant que le processus tourne : ce n'est pas un déploiement.
+
+Au premier démarrage, l'installation de PyTorch prend quelques minutes ; les visites
+suivantes sont immédiates. Un Space sans visiteur pendant 48 h se met en veille et se
+réveille à la première visite.
 
 ## 11. Limites connues
 
