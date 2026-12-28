@@ -1,13 +1,3 @@
----
-title: Animal Image Classifier
-emoji: 🐾
-colorFrom: green
-colorTo: blue
-sdk: gradio
-app_file: app.py
-pinned: false
----
-
 # Animal Image Classifier
 
 Système intelligent de classification d'images d'animaux fondé sur le Deep Learning.
@@ -80,7 +70,9 @@ animal-image-classifier/
 │   ├── metrics.json          # métriques obtenues sur le jeu de test
 │   └── confusion_matrix.png  # matrice de confusion
 │
-├── app.py                    # interface Gradio (point d'entrée Hugging Face Spaces)
+├── app.py                    # interface Gradio (objet `demo`)
+├── server.py                 # point d'entrée Render : interface Gradio + API FastAPI
+├── render.yaml               # configuration de déploiement Render (Blueprint)
 ├── Animal_Image_Classifier_Colab.ipynb   # notebook d'entraînement sur Google Colab
 ├── animal-image-classifier.zip           # archive du projet à téléverser dans Colab
 ├── requirements.txt
@@ -95,13 +87,12 @@ Python 3.10 ou plus récent. Depuis la racine du projet :
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-
-# Version CPU de PyTorch (plus légère) :
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
-Avec un GPU NVIDIA, installez plutôt PyTorch avec CUDA (voir https://pytorch.org/get-started/locally/).
+`requirements.txt` installe la version **CPU** de PyTorch (plus légère, suffisante pour
+l'inférence et pour Render). Pour entraîner avec un GPU NVIDIA, installez plutôt
+PyTorch avec CUDA avant le reste (voir https://pytorch.org/get-started/locally/).
 
 ## 3 bis. Entraînement sur Google Colab
 
@@ -246,6 +237,10 @@ Réponse :
 
 La variable d'environnement `MODEL_PATH` permet d'indiquer un autre chemin de modèle.
 
+Sur Render, c'est `server.py` qui sert l'application : l'API est alors disponible
+sous `/api` (`/api/health`, `/api/predict`, documentation sur `/docs`), et
+l'interface Gradio est à la racine `/`.
+
 ## 9. Interface Gradio
 
 ```bash
@@ -254,45 +249,83 @@ python app.py
 
 L'interface s'ouvre sur http://localhost:7860 : importez une image, le résultat
 affiche les trois catégories (Chat, Chien, Oiseau) et leurs probabilités.
+Le port peut être changé avec la variable d'environnement `PORT`.
 
-## 10. Déploiement sur Hugging Face Spaces
-
-**Lien du Space :** à compléter après création (`https://huggingface.co/spaces/<compte>/animal-image-classifier`).
-
-> **Tarifs (décembre 2026).** Créer un Space Gradio ou Docker sur le matériel CPU Basic
-> demande un abonnement payant (PRO, 9 $/mois). Un compte gratuit en règle peut en
-> revanche héberger jusqu'à **2 Spaces Gradio sur ZeroGPU** (GPU partagé gratuit,
-> quota de 5 minutes de GPU par jour pour un compte gratuit). Les Spaces statiques
-> (page HTML sans calcul) restent gratuits.
-
-### Voie gratuite : ZeroGPU
-
-1. Créez un Space de type **Gradio** (nom : `animal-image-classifier`) avec le
-   matériel **ZeroGPU** (gratuit pour un compte personnel vérifié).
-2. Envoyez `app.py`, `src/`, `requirements.txt`, `README.md` et `models/model.pth`
-   (le dataset n'est pas nécessaire pour l'inférence).
-3. Le fichier `README.md` contient déjà l'en-tête YAML attendu
-   (`sdk: gradio`, `app_file: app.py`).
-4. `app.py` utilise `@spaces.GPU` si le paquet `spaces` est présent (c'est le cas sur
-   Spaces) : la prédiction s'exécute sur le GPU seulement pendant l'appel. En local,
-   le code fonctionne sans modification sur CPU.
-
-En ligne de commande (une fois le Space créé) :
+Pour lancer localement le service complet (interface + API), comme sur Render :
 
 ```bash
-# Ajoutez le Space comme dépôt distant
-git remote add space https://huggingface.co/spaces/<compte>/animal-image-classifier
-git push space main
+uvicorn server:app --host 0.0.0.0 --port 8000
 ```
 
-Si ZeroGPU n'est pas accessible à ton compte, les solutions alternatives sont un
-compte PRO, ou un Space **statique** gratuit avec le modèle exporté en ONNX exécuté
-dans le navigateur (non fourni ici). Un lien local `demo.launch(share=True)` dure au
-plus une semaine et seulement tant que le processus tourne : ce n'est pas un déploiement.
+- Interface : http://localhost:8000/
+- API : http://localhost:8000/api/health, `POST http://localhost:8000/api/predict`
+- Documentation : http://localhost:8000/docs
 
-Au premier démarrage, l'installation de PyTorch prend quelques minutes ; les visites
-suivantes sont immédiates. Un Space sans visiteur pendant 48 h se met en veille et se
-réveille à la première visite.
+## 10. Déploiement sur Render
+
+**Lien du service :** à compléter après création (`https://animal-image-classifier.onrender.com`).
+
+Le dépôt contient tout ce qu'il faut : `render.yaml` (Blueprint), `server.py`
+(point d'entrée) et `requirements.txt` (PyTorch version CPU, pour un build léger).
+
+Un seul service web expose :
+
+| Chemin | Rôle |
+|---|---|
+| `/` | interface Gradio (import d'une image) |
+| `/api/health` | état du service et du modèle |
+| `/api/predict` | prédiction (`POST`, champ multipart `file`) |
+| `/docs` | documentation interactive de l'API |
+
+### Mise en ligne (Blueprint, recommandée)
+
+1. Poussez le code sur GitHub (dépôt `animal-image-classifier`).
+2. Sur https://dashboard.render.com : **New** → **Blueprint**.
+3. Connectez le dépôt GitHub et sélectionnez-le : Render lit `render.yaml`.
+4. Cliquez sur **Apply**. Render crée le service `animal-image-classifier`
+   et le déploie (build d'environ 2 à 5 minutes : téléchargement de PyTorch CPU).
+5. Ouvrez l'URL affichée : `https://animal-image-classifier.onrender.com`.
+
+### Mise en ligne manuelle (sans Blueprint)
+
+**New** → **Web Service**, puis :
+
+| Réglage | Valeur |
+|---|---|
+| Repository | votre dépôt GitHub |
+| Runtime | `Python 3` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn server:app --host 0.0.0.0 --port $PORT` |
+| Instance Type | `Free` |
+| Health Check Path | `/api/health` |
+
+Variables d'environnement à ajouter (onglet *Environment*) :
+
+| Variable | Valeur | Rôle |
+|---|---|---|
+| `PYTHON_VERSION` | `3.12.8` | version de Python (versions complètes obligatoires avec cette variable) |
+| `OMP_NUM_THREADS` | `1` | limite les threads PyTorch (512 Mo de RAM sur l'offre gratuite) |
+| `GRADIO_ANALYTICS_ENABLED` | `False` | désactive la télémétrie Gradio |
+| `MODEL_PATH` | *(optionnel)* | chemin d'un autre fichier modèle |
+
+Vérification de l'API déployée :
+
+```bash
+curl https://animal-image-classifier.onrender.com/api/health
+curl -X POST https://animal-image-classifier.onrender.com/api/predict \
+  -F "file=@chemin/vers/photo.jpg"
+```
+
+> **Offre gratuite (décembre 2026).** 512 Mo de RAM, 0,1 CPU, 750 heures par mois
+> (un seul service peut rester actif tout le mois), 5 Go de bande passante.
+> Un service sans trafic pendant 15 minutes se met en veille ; la première visite
+> suivante le réveille en une minute environ (le modèle se recharge à ce moment).
+> Le disque est éphémère : le modèle `models/model.pth` est dans le dépôt, rien
+> n'est perdu. Aucun abonnement payant n'est nécessaire.
+
+Si le service manque de mémoire (erreur « Out of memory » dans les journaux),
+passez à une offre payante (2 Go de RAM) ou allégez l'interface : l'API seule
+(`uvicorn api.main:app --host 0.0.0.0 --port $PORT`) consomme moins que Gradio.
 
 ## 11. Limites connues
 
@@ -312,4 +345,4 @@ réveille à la première visite.
 - Fonction de perte (entropie croisée) et rétropropagation.
 - Évaluation : accuracy, precision, recall, F1-score, matrice de confusion.
 - Intégration du modèle dans une API REST (FastAPI) et une interface (Gradio).
-- Déploiement sur Hugging Face Spaces.
+- Déploiement sur Render (service web unique, interface + API).
