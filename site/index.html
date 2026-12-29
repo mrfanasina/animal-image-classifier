@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animal Image Classifier — chat, chien ou oiseau ?</title>
+  <meta name="description" content="Déposez une photo : le modèle MobileNetV2 indique si c'est un chat, un chien ou un oiseau.">
+  <meta name="theme-color" content="#0F1A14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <p class="brand">Animal Image Classifier</p>
+      <p class="status" id="status" data-state="loading" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Connexion à l'API…</span>
+      </p>
+    </header>
+
+    <section class="hero">
+      <h1>Chat, chien<br>ou oiseau&nbsp;?</h1>
+      <p class="lede">Déposez une photo. Le modèle indique l'animal reconnu et son niveau de confiance.</p>
+    </section>
+
+    <section class="workspace" aria-label="Classification d'une image">
+      <div class="drop" id="drop" tabindex="0" role="button"
+           aria-label="Choisir une image ou déposer une photo ici">
+        <input type="file" id="file" accept="image/*" hidden>
+
+        <div class="drop-empty" id="dropEmpty">
+          <p class="drop-title">Déposez une photo d'animal</p>
+          <p class="drop-hint">ou collez-la avec Ctrl&nbsp;+&nbsp;V</p>
+          <span class="btn" id="pickBtn">Choisir une image</span>
+          <p class="drop-note">JPG, PNG, WebP ou GIF · 10 Mo maximum</p>
+        </div>
+
+        <div class="drop-preview" id="dropPreview" hidden>
+          <img id="previewImg" alt="Aperçu de l'image choisie">
+          <div class="drop-meta">
+            <span id="fileName" class="file-name"></span>
+            <button type="button" class="btn btn-ghost" id="resetBtn">Changer d'image</button>
+          </div>
+          <div class="drop-busy" id="dropBusy" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="busyText">Analyse en cours…</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="result" id="result" aria-live="polite">
+        <p class="result-label">Résultat</p>
+
+        <div class="result-empty" id="resultEmpty">
+          <p class="result-empty-title">Le résultat apparaîtra ici.</p>
+          <ul class="classes">
+            <li><span>Chat</span><code>cat</code></li>
+            <li><span>Chien</span><code>dog</code></li>
+            <li><span>Oiseau</span><code>bird</code></li>
+          </ul>
+        </div>
+
+        <div class="result-error" id="resultError" hidden>
+          <p class="error-title">Pas de résultat</p>
+          <p class="error-text" id="errorText"></p>
+        </div>
+
+        <div class="result-body" id="resultBody" hidden>
+          <p class="winner" id="winnerName">—</p>
+          <p class="winner-sub" id="winnerSub">—</p>
+          <ul class="bars" id="bars"></ul>
+          <p class="result-foot">Confiance calculée par le modèle sur cette image.</p>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="foot">
+      <p>Le modèle ne connaît que trois classes. Une autre image sera classée dans l'une d'elles.</p>
+      <p class="foot-links">
+        <a href="https://animal-image-classifier-0v5i.onrender.com/docs" target="_blank" rel="noopener">Documentation de l'API</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://animal-image-classifier-0v5i.onrender.com/health" target="_blank" rel="noopener">État du service</a>
+      </p>
+    </footer>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
