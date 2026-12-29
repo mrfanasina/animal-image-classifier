@@ -1,30 +1,23 @@
-"""Prétraitement des images et construction des datasets."""
-
 from pathlib import Path
 
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
-# Ordre des classes = ordre des indices de sortie du modèle.
+"""pretraitement des images et construction des datasets"""
+
+# Ordre des classes = ordre des indices de sortie du modele
 CLASSES = ["cat", "dog", "bird"]
 
-# Noms affichés dans l'interface.
+# Noms affiches dans l'interface
 DISPLAY_NAMES = {"cat": "Chat", "dog": "Chien", "bird": "Oiseau"}
-
 IMG_SIZE = 224
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
-
 IMG_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
-
 def build_transforms(train: bool = False) -> transforms.Compose:
-    """Transformations appliquées aux images avant le réseau.
-
-    - train : augmentations légères pour limiter le surapprentissage.
-    - évaluation : redimensionnement et recadrage centré uniquement.
-    """
+    """Transformations appliquees aux images avant le réseau"""
     if train:
         return transforms.Compose(
             [
@@ -44,20 +37,14 @@ def build_transforms(train: bool = False) -> transforms.Compose:
         ]
     )
 
-
 def load_image(image) -> Image.Image:
     """Accepte un chemin ou une image PIL, retourne une image PIL RGB."""
     if isinstance(image, Image.Image):
         return image.convert("RGB")
     return Image.open(image).convert("RGB")
 
-
 class AnimalDataset(Dataset):
-    """Dataset d'images organisé en dossiers : <split>/<classe>/*.jpg.
-
-    L'ordre des classes est fixé par CLASSES (cat, dog, bird), il ne dépend
-    pas de l'ordre alphabétique des dossiers.
-    """
+    """Dataset d'images organisé"""
 
     def __init__(self, split_dir, train: bool = False):
         self.split_dir = Path(split_dir)
@@ -89,7 +76,6 @@ class AnimalDataset(Dataset):
         path, label = self.samples[index]
         image = load_image(path)
         return self.transform(image), label
-
 
 def build_dataloader(
     split_dir,

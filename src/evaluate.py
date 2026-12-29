@@ -1,14 +1,3 @@
-"""Évaluation du modèle sur l'ensemble de test.
-
-Calcule et enregistre :
-- l'accuracy ;
-- precision, recall, F1-score par classe (et moyennes macro / pondérée) ;
-- la matrice de confusion (JSON et image PNG).
-
-Exemple :
-    python -m src.evaluate --model models/model.pth --data-dir dataset --split test
-"""
-
 import argparse
 import json
 from pathlib import Path
@@ -19,6 +8,11 @@ from torch.utils.data import DataLoader
 from src.preprocessing import AnimalDataset
 from src.train import build_model
 
+"""Évaluation du modèle.
+
+Calcule de : l'accuracy ; precision, recall, F1-score par classe (et moyennes macro / pondérée) ;
+la matrice de confusion (JSON et image PNG).
+"""
 
 def compute_metrics(y_true, y_pred, classes):
     """Calcule accuracy, métriques par classe, moyennes et matrice de confusion."""
@@ -76,7 +70,6 @@ def compute_metrics(y_true, y_pred, classes):
         "confusion_matrix": {"labels": list(classes), "matrix": matrix},
     }
 
-
 def plot_confusion_matrix(matrix, classes, output_path: Path):
     import matplotlib
 
@@ -115,7 +108,6 @@ def plot_confusion_matrix(matrix, classes, output_path: Path):
     figure.savefig(output_path, dpi=150)
     plt.close(figure)
 
-
 def print_report(metrics):
     print(f"\nAccuracy : {metrics['accuracy']:.4f} ({metrics['n_samples']} images)")
     print(f"{'Classe':<10}{'Precision':>10}{'Recall':>10}{'F1-score':>10}{'Support':>9}")
@@ -131,7 +123,6 @@ def print_report(metrics):
             f"{values['f1']:>10.3f}"
         )
 
-
 def parse_args():
     parser = argparse.ArgumentParser(description="Évalue le modèle sur un split.")
     parser.add_argument("--model", type=Path, default=Path("models/model.pth"))
@@ -146,7 +137,6 @@ def parse_args():
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--device", default="auto")
     return parser.parse_args()
-
 
 def main():
     args = parse_args()
@@ -203,7 +193,6 @@ def main():
     print_report(metrics)
     print(f"\nMétriques enregistrées : {metrics_path}")
     print(f"Matrice de confusion : {confusion_path}")
-
 
 if __name__ == "__main__":
     main()

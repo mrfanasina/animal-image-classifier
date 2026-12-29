@@ -1,16 +1,3 @@
-"""Entraînement du modèle MobileNetV2 (transfer learning) : Chat / Chien / Oiseau.
-
-Deux phases :
-1. Tête de classification seule entraînée (couches convolutives gelées).
-2. Fine-tuning de tout le réseau avec un taux d'apprentissage plus faible.
-
-Le meilleur modèle (selon l'accuracy de validation) est enregistré dans
-models/model.pth.
-
-Exemple :
-    python -m src.train --data-dir dataset --epochs 10 --output models/model.pth
-"""
-
 import argparse
 import json
 import random
@@ -25,6 +12,7 @@ from torchvision import models
 
 from src.preprocessing import CLASSES, IMG_SIZE, AnimalDataset
 
+"""Entrainement du modèle MobileNetV2 : Chat / Chien / Oiseau"""
 
 def set_seed(seed: int):
     random.seed(seed)
@@ -33,12 +21,10 @@ def set_seed(seed: int):
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
-
 def set_backbone_trainable(model: nn.Module, trainable: bool):
     """Gèle ou dégèle les couches convolutives (features)."""
     for param in model.features.parameters():
         param.requires_grad = trainable
-
 
 def build_model(
     num_classes: int = len(CLASSES),
@@ -53,7 +39,6 @@ def build_model(
     set_backbone_trainable(model, not freeze_backbone)
     return model
 
-
 def run_epoch(
     model: nn.Module,
     loader: DataLoader,
@@ -62,7 +47,6 @@ def run_epoch(
     optimizer=None,
     frozen_backbone: bool = False,
 ):
-    """Une passe sur le loader. Retourne (loss moyenne, accuracy)."""
     is_train = optimizer is not None
     model.train(is_train)
     if is_train and frozen_backbone:
@@ -92,7 +76,6 @@ def run_epoch(
 
     return total_loss / max(total, 1), correct / max(total, 1)
 
-
 def save_checkpoint(path: Path, model: nn.Module, epoch: int, val_acc: float):
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
@@ -107,7 +90,6 @@ def save_checkpoint(path: Path, model: nn.Module, epoch: int, val_acc: float):
         },
         path,
     )
-
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Entraîne MobileNetV2 sur 3 classes.")
@@ -141,7 +123,6 @@ def parse_args():
         help="auto, cpu, cuda ou cuda:0 (défaut : auto).",
     )
     return parser.parse_args()
-
 
 def main():
     args = parse_args()
@@ -243,7 +224,6 @@ def main():
     print(f"Modèle enregistré : {args.output}")
     print(f"Historique enregistré : {history_path}")
     print(f"Durée : {elapsed:.0f} s")
-
 
 if __name__ == "__main__":
     main()

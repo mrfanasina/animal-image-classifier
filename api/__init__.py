@@ -1,1 +1,1 @@
-"""Paquet API FastAPI du projet Animal Image Classifier."""
+"""Paquet API FastAPI."""
