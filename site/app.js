@@ -1,14 +1,14 @@
 /*
- * Site statique pour l'API Animal Image Classifier.
- * L'API est détectée automatiquement : /predict (API seule)
- * ou /api/predict (service complet avec interface Gradio).
+ * Site statique qui sert a tester le modèle en ligne.
+ * Il trouve tout seul le bon chemin de l'API : /predict (API seule)
+ * ou /api/predict (service complet avec l'interface Gradio).
  */
 
-// ?api=http://localhost:8000 permet de tester avec une API locale.
+// on peut mettre ?api=http://localhost:8000 dans l'URL pour tester avec une API locale
 const API_PARAM = new URLSearchParams(location.search).get("api");
 const API_BASE = (API_PARAM || "https://animal-image-classifier-0v5i.onrender.com").replace(/\/+$/, "");
 const MAX_BYTES = 10 * 1024 * 1024;
-const TIMEOUT_MS = 100000; // le réveil du service Render peut prendre ~1 min
+const TIMEOUT_MS = 100000; // le service peut mettre ~1 min a se réveiller
 
 const CLASSES = [
   { key: "cat", name: "Chat", en: "cat" },
@@ -40,10 +40,10 @@ const el = {
   bars: $("bars"),
 };
 
-let apiPrefix = null; // "" ou "/api"
+let apiPrefix = null; // "" ou "/api" (null tant qu'on sait pas encore)
 let currentFile = null;
 let objectUrl = null;
-let requestId = 0; // ignore les réponses d'une image déjà remplacée
+let requestId = 0; // sert a ignorer la réponse d'une image si on en a déja choisi une autre
 
 function setStatus(state, text) {
   el.status.dataset.state = state;
@@ -72,7 +72,7 @@ async function detectApi() {
         return prefix;
       }
     } catch (_) {
-      // On essaie le préfixe suivant.
+      // on essaie le préfixe suivant
     }
   }
   return null;
@@ -270,7 +270,7 @@ function selectFile(file) {
   predict(file, id);
 }
 
-/* Événements */
+/* les événements */
 
 el.drop.addEventListener("click", (event) => {
   if (event.target === el.resetBtn || el.resetBtn.contains(event.target)) return;

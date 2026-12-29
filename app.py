@@ -1,11 +1,11 @@
 """Interface Gradio : Animal Classifier AI.
 
-Lancement seul (depuis la racine du projet) :
+Pour la lancer toute seule (depuis la racine du projet) :
     python app.py
 
-L'interface écoute sur 0.0.0.0 et sur le port de la variable d'environnement
-PORT (7860 par défaut). Sur Render, le service complet (interface + API) est
-servi par server.py ; ce fichier fournit l'objet `demo` utilisé par server.py.
+Elle écoute sur 0.0.0.0 et sur le port de la variable d'environnement
+PORT (7860 par défaut). Sur Render c'est server.py qui sert le service complet
+(interface + API), et il vient récupérer l'objet `demo` ici.
 """
 
 import os
@@ -21,7 +21,7 @@ MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "models" / "model.pth"))
 
 
 def classify(image):
-    """Retourne {label lisible: probabilité} pour l'interface."""
+    """Renvoie {nom affiché: probabilité} pour l'interface."""
     if image is None:
         return {}
     result = get_classifier(MODEL_PATH).predict(image)
@@ -37,10 +37,9 @@ demo = gr.Interface(
     outputs=gr.Label(num_top_classes=3, label="Résultat de classification"),
     title="Animal Classifier AI",
     description=(
-        "Système intelligent de reconnaissance d'animaux — Chat, Chien, Oiseau. "
-        "Importez une photographie : le modèle MobileNetV2 calcule la probabilité "
-        "de chaque catégorie. Les images qui ne représentent aucun de ces animaux "
-        "peuvent être mal classées."
+        "Reconnaissance d'animaux : Chat, Chien ou Oiseau. Importez une photo, "
+        "le modèle MobileNetV2 calcule la probabilité de chaque catégorie. "
+        "Si l'image ne montre aucun de ces animaux, le résultat peut etre faux."
     ),
 )
 

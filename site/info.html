@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infos — Animal Image Classifier</title>
+  <meta name="description" content="Liens du projet Animal Image Classifier : site, API, code source, architecture et membres du groupe 42.">
+  <meta name="theme-color" content="#0F1A14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="info-page">
+  <main class="page info">
+    <header class="top">
+      <p class="brand"><a href="index.html">← Animal Image Classifier</a></p>
+      <p class="status"><span class="status-dot" aria-hidden="true"></span>Groupe 42 · 4 membres</p>
+    </header>
+
+    <section class="hero info-hero">
+      <h1>Infos<br>du projet</h1>
+      <p class="lede">Les liens pour tester le modèle, voir le code et comprendre l'architecture. C'est un projet de cours sur la classification d'images d'animaux.</p>
+    </section>
+
+    <section class="info-content">
+      <div class="link-grid" aria-label="Liens du projet">
+        <a class="link-card" href="https://fanasina77-animal-image-classifier.hf.space/" target="_blank" rel="noopener">
+          <span class="link-tag">Site</span>
+          <h2>Le site en ligne</h2>
+          <p>Le site statique est hébergé sur Hugging Face Spaces. On dépose une image et on voit la classe prédite avec les 3 probabilités.</p>
+          <span class="link-url">fanasina77-animal-image-classifier.hf.space</span>
+        </a>
+
+        <a class="link-card" href="https://animal-image-classifier-0v5i.onrender.com/docs" target="_blank" rel="noopener">
+          <span class="link-tag">API</span>
+          <h2>L'API FastAPI</h2>
+          <p>Déployée sur Render. La documentation interactive est sur <code>/docs</code> et les routes sont sous <code>/api</code> (par exemple <code>/api/predict</code>).</p>
+          <span class="link-url">animal-image-classifier-0v5i.onrender.com/api</span>
+        </a>
+
+        <a class="link-card" href="https://github.com/mrfanasina/animal-image-classifier" target="_blank" rel="noopener">
+          <span class="link-tag">Code</span>
+          <h2>Code source GitHub</h2>
+          <p>Le dépôt contient le code d'entrainement, l'évaluation, l'API, le site et le notebook Colab.</p>
+          <span class="link-url">github.com/mrfanasina/animal-image-classifier</span>
+        </a>
+
+        <a class="link-card" href="architecture.png" target="_blank" rel="noopener">
+          <span class="link-tag">Architecture</span>
+          <h2>Le pipeline en image</h2>
+          <p>Le schéma complet : préparation du dataset, entrainement MobileNetV2 sur Colab, évaluation sur le jeu de test et inférence en ligne.</p>
+          <span class="link-url">architecture.png</span>
+        </a>
+      </div>
+
+      <section class="panel team" aria-labelledby="team-title">
+        <div class="panel-head">
+          <h2 id="team-title">Groupe 42</h2>
+          <span class="pill">4 membres</span>
+        </div>
+        <ul class="members">
+          <li><span class="mat">2871</span><span class="name">RAFALIMANANA Jean Zildo</span></li>
+          <li><span class="mat">2913</span><span class="name">ANDRIAMANANTSOA Fanasina</span></li>
+          <li><span class="mat">2937</span><span class="name">RAKOTOZAFY Rivohasina Mendrika</span></li>
+          <li><span class="mat">2990</span><span class="name">RANDRIANARIJAONA Herimampianina Romuald</span></li>
+        </ul>
+      </section>
+
+      <section class="panel arch" aria-labelledby="arch-title">
+        <div class="panel-head">
+          <h2 id="arch-title">Architecture du pipeline</h2>
+          <span class="pill">MobileNetV2 · FastAPI</span>
+        </div>
+        <p class="panel-text">Le modèle est entrainé sur Google Colab (GPU T4), puis exposé avec FastAPI sur Render. Le site appelle cette API pour afficher le résultat.</p>
+        <a class="arch-link" href="architecture.png" target="_blank" rel="noopener" aria-label="Ouvrir l'architecture en grand">
+          <img src="architecture.png" alt="Schéma du pipeline : données, entrainement, évaluation et inférence">
+        </a>
+        <p class="panel-note">Cliquez sur l'image pour l'ouvrir en grand format.</p>
+      </section>
+    </section>
+
+    <footer class="foot">
+      <p>Projet de classification d'images (chat, chien, oiseau) — MobileNetV2, PyTorch et FastAPI.</p>
+      <p class="foot-links">
+        <a href="index.html">Retour au classifieur</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/mrfanasina/animal-image-classifier" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://animal-image-classifier-0v5i.onrender.com/docs" target="_blank" rel="noopener">Docs API</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

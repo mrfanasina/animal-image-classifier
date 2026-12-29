@@ -1,6 +1,4 @@
-# Déploiement Render (Blueprint) : un seul service web gratuit.
-# Interface Gradio sur / , API FastAPI sur /api , documentation sur /docs .
-# Documentation : https://render.com/docs/blueprint-spec
+# un seul service web : l'interface Gradio sur / et l'API FastAPI sur /api
 services:
   - type: web
     name: animal-image-classifier

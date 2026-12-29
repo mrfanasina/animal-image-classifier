@@ -1,6 +1,6 @@
-"""Prédiction sur une image à partir du modèle entraîné (models/model.pth).
+"""Prédiction sur une image avec le modèle entrainé (models/model.pth).
 
-Exemple en ligne de commande :
+En ligne de commande :
     python -m src.predict --image photo.jpg
 """
 
@@ -22,7 +22,7 @@ _shared_lock = threading.Lock()
 
 
 class AnimalClassifier:
-    """Charge le modèle une fois et prédit la classe d'une image."""
+    """Charge le modèle une seule fois, puis prédit la classe d'une image."""
 
     def __init__(self, model_path=DEFAULT_MODEL_PATH, device=None):
         model_path = Path(model_path)
@@ -50,9 +50,10 @@ class AnimalClassifier:
         self.model.eval()
 
     def predict(self, image) -> dict:
-        """Retourne la classe prédite et les probabilités des 3 classes.
+        """Renvoie la classe prédite et les probabilités des 3 classes.
 
-        image : chemin de fichier, objet PIL.Image, bytes ou tenseur non normalisé.
+        image peut être un chemin de fichier, une image PIL, des bytes ou un
+        tenseur pas encore normalisé.
         """
         tensor = self.transform(load_image(image)).unsqueeze(0).to(self.device)
         with torch.no_grad():
@@ -71,11 +72,10 @@ class AnimalClassifier:
 
 
 def get_classifier(model_path=None, device=None) -> "AnimalClassifier":
-    """Retourne l'unique instance du modèle, chargée au premier appel.
+    """Renvoie l'unique instance du modèle, chargée au premier appel.
 
-    Le modèle est partagé par l'interface Gradio et l'API FastAPI : il n'est
-    chargé qu'une fois en mémoire. Le chemin par défaut vient de la variable
-    d'environnement MODEL_PATH, sinon models/model.pth.
+    Le modèle est partagé entre l'interface Gradio et l'API FastAPI, comme ça il
+    n'est chargé qu'une seule fois en mémoire.
     """
     global _shared_classifier
     if _shared_classifier is None:

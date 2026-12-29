@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Animal Image Classifier — Architecture du pipeline</title>
+<title>Animal Image Classifier — architecture du pipeline</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    width: 1560px; height: 1180px; padding: 36px 44px;
+    width: 1560px; height: 990px; padding: 36px 44px;
     font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
     background: #f4f7f5; color: #1d2a24;
   }
@@ -76,50 +76,50 @@
 </style>
 </head>
 <body>
-  <h1>Animal Image Classifier <span>— architecture complète du pipeline</span></h1>
-  <div class="sub">Deep Learning · MobileNetV2 (transfer learning, PyTorch) · classification Chat / Chien / Oiseau · API FastAPI · Gradio sur Hugging Face Spaces</div>
+  <h1>Animal Image Classifier <span>— comment ça marche</span></h1>
+  <div class="sub">Deep Learning · MobileNetV2 (transfer learning, PyTorch) · 3 classes : chat, chien, oiseau · API FastAPI · site en ligne</div>
 
   <div class="stage data">
-    <div class="stage-title"><span class="num">1</span> Données — préparation hors ligne</div>
+    <div class="stage-title"><span class="num">1</span> Données — préparation du dataset</div>
     <div class="row">
       <div class="box">
         <div class="t">Animals-10 <span class="badge orange">source</span></div>
-        <div class="d">Kaggle (raw-img) ou parquet <span class="mono">Rapidata/Animals-10</span> (Hugging Face) — 10 classes, ~26 000 images</div>
+        <div class="d">Récupéré sur Kaggle (dossier raw-img) ou en parquet <span class="mono" style="white-space: nowrap">Rapidata/Animals-10</span> sur Hugging Face. 10 classes, environ 26 000 images.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">src/prepare_dataset.py</div>
-        <div class="d">Filtre les classes <b>cat</b>, <b>dog</b>, <b>bird</b> (alias it/en/fr) · max 600 images / classe · redimensionne (512 px) et ré-encode en JPEG</div>
+        <div class="d">Garde que <b>cat</b>, <b>dog</b> et <b>bird</b> (les alias it/en/fr sont reconnus). 600 images max par classe, redimensionnées en 512 px et converties en JPEG.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">dataset/ <span class="badge orange">70 / 15 / 15</span></div>
-        <div class="d"><span class="mono">train/</span> 70 % · <span class="mono">validation/</span> 15 % · <span class="mono">test/</span> 15 % — 1 800 images, 600 par classe, découpage par classe sans doublon</div>
+        <div class="d"><span class="mono">train/</span> 70 %, <span class="mono">validation/</span> 15 %, <span class="mono">test/</span> 15 %. Au total 1800 images (600 par classe), découpées classe par classe.</div>
       </div>
     </div>
   </div>
 
   <div class="stage train">
-    <div class="stage-title"><span class="num">2</span> Entraînement — Google Colab (GPU T4)</div>
+    <div class="stage-title"><span class="num">2</span> Entrainement — Google Colab (GPU T4)</div>
     <div class="row">
       <div class="box">
         <div class="t">Prétraitement <span class="badge blue">src/preprocessing.py</span></div>
-        <div class="d">Redimensionnement 224×224 · augmentation (train) : flips, rotation, couleur · normalisation ImageNet · DataLoader par lots de 32</div>
+        <div class="d">Images en 224×224 et normalisation ImageNet. En train on ajoute un peu d'augmentation (recadrage, flip, couleur), et le DataLoader fait des lots de 32.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
-        <div class="t">MobileNetV2 pré-entraîné ImageNet</div>
-        <div class="d">Backbone convolutif (extraction des caractéristiques) + nouvelle tête <span class="mono">Dropout → Linear(1280 → 3)</span> · softmax en sortie</div>
+        <div class="t">MobileNetV2 pré-entrainé sur ImageNet</div>
+        <div class="d">Le backbone convolutif extrait les caractéristiques, et on a mis une nouvelle tete <span class="mono">Dropout → Linear(1280 → 3)</span> derrière. Softmax en sortie.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">Transfer learning en 2 phases</div>
-        <div class="d">Époques 1–3 : backbone gelé, entraînement de la tête (lr 1e-3) · Époques 4–10 : fine-tuning complet (lr 1e-4) · perte entropie croisée · Adam</div>
+        <div class="d">Époques 1 a 3 : backbone gelé, on entraine la tete (lr 1e-3). Époques 4 a 10 : fine-tuning de tout le réseau (lr 1e-4). Perte entropie croisée et optimiseur Adam.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box model">
         <div class="t">models/model.pth</div>
-        <div class="d">Meilleur modèle selon l'accuracy de validation · 9,1 Mo · checkpoint : architecture, classes, taille, poids, epoch, val_acc</div>
+        <div class="d">On garde le meilleur modèle selon l'accuracy de validation (9,1 Mo). Le fichier contient l'architecture, les classes, la taille, les poids, l'époque et val_acc.</div>
       </div>
     </div>
   </div>
@@ -129,55 +129,55 @@
     <div class="row">
       <div class="box">
         <div class="t">dataset/test <span class="badge purple">270 images</span></div>
-        <div class="d">90 chats · 90 chiens · 90 oiseaux — jamais vus à l'entraînement</div>
+        <div class="d">90 chats, 90 chiens et 90 oiseaux, jamais vus pendant l'entrainement.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">src/evaluate.py</div>
-        <div class="d">Recharge <span class="mono">models/model.pth</span> · prédit chaque image · calcule les métriques manuellement (sans sklearn)</div>
+        <div class="d">Recharge <span class="mono">models/model.pth</span>, prédit chaque image et calcule les métriques a la main, sans sklearn.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">results/ <span class="badge purple">résultats</span></div>
-        <div class="d"><b>Accuracy 98,9 %</b> · precision / recall / F1 par classe (macro F1 0,989) · <span class="mono">metrics.json</span> · matrice en PNG</div>
+        <div class="d"><b>Accuracy 98,9 %</b>. Precision, recall et F1 par classe (F1 macro 0,989). <span class="mono">metrics.json</span> et la matrice de confusion en PNG.</div>
       </div>
     </div>
   </div>
 
   <div class="stage deploy">
-    <div class="stage-title"><span class="num">4</span> Inférence — exposition du modèle</div>
+    <div class="stage-title"><span class="num">4</span> Inférence — le modèle en ligne</div>
     <div class="row">
       <div class="users">
         <div class="box">
-          <div class="t">Utilisateur (navigateur) <span class="badge">Gradio</span></div>
-          <div class="d"><span class="mono">app.py</span> → interface sur Hugging Face Spaces : dépôt d'une image, affichage des 3 probabilités</div>
+          <div class="t">Utilisateur (navigateur) <span class="badge">Site</span></div>
+          <div class="d"><span class="mono">site/</span> est hébergé sur Hugging Face Spaces. On dépose une image et les 3 probabilités s'affichent.</div>
         </div>
         <div class="box">
           <div class="t">Client HTTP <span class="badge">REST</span></div>
-          <div class="d"><span class="mono">POST /predict</span> (multipart, champ <span class="mono">file</span>) · <span class="mono">GET /health</span> · <span class="mono">GET /docs</span> — FastAPI, <span class="mono">api/main.py</span></div>
+          <div class="d"><span class="mono">POST /api/predict</span> (multipart, champ <span class="mono">file</span>), <span class="mono">GET /api/health</span> et <span class="mono">GET /docs</span>. C'est l'API FastAPI dans <span class="mono">api/main.py</span>.</div>
         </div>
       </div>
       <div class="fan">→</div>
       <div class="box">
         <div class="t">Prédiction <span class="badge">src/predict.py</span></div>
-        <div class="d">PIL → RGB · redimensionnement 224×224 + normalisation (sans augmentation) · validation du fichier (image lisible, max 10 Mo)</div>
+        <div class="d">PIL → RGB, redimensionnement 224×224 et normalisation (pas d'augmentation ici). On vérifie aussi le fichier (image lisible, 10 Mo max).</div>
       </div>
       <div class="arrow">→</div>
       <div class="box model">
         <div class="t">MobileNetV2 + softmax</div>
-        <div class="d">Poids <span class="mono">model.pth</span> chargés au démarrage · mode évaluation · sortie : probabilités chat / chien / oiseau</div>
+        <div class="d">Les poids <span class="mono">model.pth</span> sont chargés au démarrage. Mode évaluation, et en sortie on a les probabilités chat / chien / oiseau.</div>
       </div>
       <div class="arrow">→</div>
       <div class="box">
         <div class="t">Réponse</div>
-        <div class="d"><span class="mono">{"prediction": "cat", "confidence": 0.96, "probabilities": {…}}</span> · {Chat: 96 %, Chien: 3 %, Oiseau: 1 %} dans Gradio</div>
+        <div class="d"><span class="mono">{"prediction": "cat", "confidence": 0.96, "probabilities": {…}}</span>. Le site affiche Chat 96 %, Chien 3 %, Oiseau 1 %.</div>
       </div>
     </div>
   </div>
 
   <footer>
-    <div>Dépôt GitHub : <b>github.com/mrfanasina/animal-image-classifier</b> &nbsp;·&nbsp; Déploiement : <b>Hugging Face Spaces</b> (lien dans le README)</div>
-    <div>Entraînement : <b>Google Colab</b> · Déploiement : <b>Hugging Face Spaces (ZeroGPU, gratuit)</b></div>
+    <div>Dépôt GitHub : <b>github.com/mrfanasina/animal-image-classifier</b> &nbsp;·&nbsp; Site : <b>Hugging Face Spaces</b></div>
+    <div>Entrainement sur <b>Google Colab</b> · API sur <b>Render</b> · Site statique sur <b>Hugging Face Spaces</b></div>
   </footer>
 </body>
 </html>

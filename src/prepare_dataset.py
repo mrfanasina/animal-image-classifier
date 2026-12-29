@@ -3,8 +3,8 @@
 Sources acceptées :
 1. Un dossier local de type Animals-10 (Kaggle) : <source>/<classe>/images...
    Les noms de dossiers italiens (gatto, cane, uccello/gallina) sont reconnus.
-2. Un fichier parquet Hugging Face (Rapidata/Animals-10) : colonnes image, label.
-3. Sans source : téléchargement du parquet Hugging Face (option --download).
+2. Un fichier parquet Hugging Face (Rapidata/Animals-10) avec les colonnes image et label.
+3. Si on donne aucune source, le script télécharge le parquet Hugging Face (option --download).
 
 Exemples :
     python -m src.prepare_dataset --source-dir /chemin/raw-img --per-class 600
@@ -24,7 +24,7 @@ from PIL import Image
 CLASSES = ["cat", "dog", "bird"]
 SPLITS = ["train", "validation", "test"]
 
-# Alias des noms de classes (anglais, italien, français).
+# les noms de classes peuvent être en anglais, italien ou français
 CLASS_ALIASES = {
     "cat": "cat",
     "cats": "cat",
@@ -56,7 +56,7 @@ HF_PARQUET_URL = (
 
 
 def normalize_label(value):
-    """Retourne 'cat', 'dog' ou 'bird', sinon None."""
+    """Renvoie 'cat', 'dog' ou 'bird', sinon None."""
     if value is None:
         return None
     key = str(value).strip().lower()
@@ -64,7 +64,7 @@ def normalize_label(value):
 
 
 def collect_from_dir(source_dir, per_class: int, seed: int):
-    """Liste les images d'un dossier Animals-10 local, par classe."""
+    """Liste les images d'un dossier Animals-10 local, classe par classe."""
     source_dir = Path(source_dir)
     if not source_dir.is_dir():
         raise FileNotFoundError(f"Dossier source introuvable : {source_dir}")
@@ -92,7 +92,7 @@ def collect_from_dir(source_dir, per_class: int, seed: int):
 
 
 def parquet_class_names(schema):
-    """Lit les noms de classes stockés dans les métadonnées Hugging Face."""
+    """Lit les noms de classes dans les métadonnées Hugging Face du parquet."""
     try:
         metadata = schema.metadata or {}
         info = json.loads(metadata[b"huggingface"].decode("utf-8"))
@@ -111,11 +111,11 @@ def parquet_class_names(schema):
 
 
 def collect_from_parquet(parquet_path, per_class: int, seed: int, label_names=None):
-    """Lit un parquet (image, label) et échantillonne jusqu'à per_class images
-    par classe avec un réservoir (la mémoire reste bornée).
+    """Lit un parquet (image, label) et prend jusqu'à per_class images par
+    classe avec un réservoir, comme ça la mémoire reste limitée.
 
-    label_names : noms des classes dans l'ordre des labels entiers (optionnel,
-    prioritaire sur les métadonnées du parquet).
+    label_names : noms des classes dans l'ordre des labels entiers (pas obligatoire,
+    mais si on le donne ça passe avant les métadonnées du parquet).
     """
     import pyarrow.parquet as pq
 
@@ -161,7 +161,7 @@ def collect_from_parquet(parquet_path, per_class: int, seed: int, label_names=No
 
 
 def build_plan(items_by_class, ratios, seed: int):
-    """Découpe chaque classe en train / validation / test."""
+    """Découpe chaque classe en train / validation / test selon les proportions."""
     rng = random.Random(seed)
     plan = {split: {cls: [] for cls in CLASSES} for split in SPLITS}
 
@@ -179,7 +179,7 @@ def build_plan(items_by_class, ratios, seed: int):
 
 
 def save_image(source, destination: Path, max_side: int):
-    """Décode, convertit en RGB, redimensionne et enregistre en JPEG."""
+    """Décode l'image, la passe en RGB, la redimensionne et l'enregistre en JPEG."""
     if isinstance(source, (bytes, bytearray)):
         image = Image.open(io.BytesIO(source))
     else:
@@ -192,7 +192,7 @@ def save_image(source, destination: Path, max_side: int):
 
 
 def download_parquet(download_dir: Path) -> Path:
-    """Télécharge le parquet Animals-10 depuis Hugging Face."""
+    """Télécharge le parquet Animals-10 depuis Hugging Face (si il est pas déjà là)."""
     download_dir.mkdir(parents=True, exist_ok=True)
     destination = download_dir / "animals10_train.parquet"
     if destination.is_file() and destination.stat().st_size > 0:

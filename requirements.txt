@@ -1,18 +1,18 @@
-# --- Deep Learning (version CPU : plus légère, adaptée à Render) ---
+# PyTorch en version CPU (c'est plus léger et sa suffit pour l'inférence)
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.16.0+cpu
 torchvision==0.29.2+cpu
 
-# --- Données et images ---
+# pour les données et les images
 numpy>=1.26
 pillow>=10.0
-pyarrow>=15.0          # lecture du parquet Animals-10 (préparation du dataset)
-matplotlib>=3.8        # matrice de confusion
+pyarrow>=15.0          # pour lire le parquet Animals-10 quand on prépare le dataset
+matplotlib>=3.8        # pour la matrice de confusion
 
-# --- API ---
+# l'API
 fastapi>=0.115
 uvicorn[standard]>=0.30
 python-multipart>=0.0.9
 
-# --- Interface ---
+# l'interface
 gradio>=5.0,<7
