@@ -1,0 +1,17 @@
+# --- Deep Learning ---
+torch>=2.5
+torchvision>=0.20
+
+# --- Données et images ---
+numpy>=1.26
+pillow>=10.0
+pyarrow>=15.0          
+matplotlib>=3.8        
+
+# --- API ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# --- Interface ---
+gradio>=5.0
