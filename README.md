@@ -176,7 +176,6 @@ résultat s'affiche avec la classe prédite et les probabilités des trois class
 - Code source GitHub : https://github.com/mrfanasina/animal-image-classifier
 - Architecture du pipeline : [`docs/architecture.png`](docs/architecture.png)
   (source dans [`docs/architecture.html`](docs/architecture.html))
-- Page infos en ligne : `site/info.html`
 
 ### Groupe 42 (4 membres)
 
